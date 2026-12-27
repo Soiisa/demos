@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Escola de Condução Exemplo</title>
+<script>
+// CHANGE THESE FOR EACH LEAD. Leave whatsapp empty ('') if they only have a landline.
+const EMPRESA = {
+  nome: 'Escola de Condução Exemplo',
+  cidade: 'Santa Maria da Feira',
+  morada: 'Rua de Exemplo, 1, Santa Maria da Feira',
+  telefone: '900 000 000',
+  whatsapp: '900 000 000',
+  horario: 'Segunda a sexta, 9h às 19h30',
+  nif: '000 000 000'
+};
+// Only the licences this school teaches. Minimum ages: gov.pt, "Tirar a carta de condução", read 27 December 2026.
+const CARTAS = {
+  'B': {n: 'Carro', v: 'carro', i: '18 anos', d: 'Automóveis ligeiros.'},
+  'AM': {n: 'Ciclomotor', v: 'mota', i: '16 anos', d: 'Ciclomotores até 50 cm³.'},
+  'A1': {n: 'Mota até 125', v: 'mota', i: '16 anos', d: 'Motas até 125 cm³ e 11 kW.'},
+  'A2': {n: 'Mota até 35 kW', v: 'mota', i: '18 anos', d: 'Motas de potência média.'},
+  'A': {n: 'Todas as motas', v: 'mota', i: '24 anos', d: 'Pode ser antes dos 24, com 2 anos de carta A2.'},
+  'BE': {n: 'Carro com reboque', v: 'reboque', i: '18 anos', d: 'Reboques até 3500 kg.'}
+};
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- shortcut: fonts load from Google, host them with the site before a client goes live (GDPR) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@700&display=swap">
+<style>
+:root{--relva:#c3dfa6;--copa:#7fb069;--mata:#143d2c;--asfalto:#4a5058;--branco:#fff;--cone:#ff7a1f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--branco);color:var(--mata);font:400 1.0625rem/1.55 Barlow,"Segoe UI",sans-serif}
+h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0}
+fieldset{min-width:0}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(2.4rem,5.4vw,4rem)}
+h2{font-size:clamp(1.8rem,3.4vw,2.5rem)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--cone);outline-offset:3px}
+.w{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+.sec{padding-block:clamp(3rem,7vw,5.5rem)}
+.aviso{background:var(--mata);color:#fff;text-align:center;font-size:.9rem;padding:.4rem 1rem}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.9rem}
+.nome{font:700 1.3rem/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+.btn{display:inline-block;background:var(--mata);color:#fff;font-weight:600;text-decoration:none;text-align:center;padding:.75rem 1.3rem;border-radius:6px}
+.btn:hover{background:#0c2a1e}
+
+.palco{background:var(--relva);overflow:clip}
+.palco .w{display:grid;grid-template-columns:1fr 1.05fr;column-gap:3.5rem;align-items:start;padding-block:3rem 3.5rem}
+.intro p{margin-top:1rem;max-width:32rem;font-size:1.15rem}
+.mapa{grid-column:2;grid-row:1/3;width:100%;height:auto;overflow:visible;align-self:start;position:sticky;top:1.5rem}
+.mapa text{font:600 17px Barlow,"Segoe UI",sans-serif;fill:var(--mata)}
+.ficha{display:grid;gap:1.35rem;margin-top:1.8rem}
+legend,.rot{display:block;font-weight:600;margin-bottom:.5rem;padding:0}
+.esc{display:flex;flex-wrap:wrap;gap:.5rem}
+.esc input{position:absolute;opacity:0;pointer-events:none}
+.esc label{position:relative}
+.esc span{display:block;background:#fff;border:2px solid transparent;border-radius:6px;padding:.5rem .8rem;cursor:pointer;line-height:1.35}
+.esc span:hover{border-color:var(--mata)}
+.esc input:checked+span{background:var(--cone);border-color:var(--mata);font-weight:600}
+.esc input:focus-visible+span{outline:3px solid var(--mata);outline-offset:2px}
+.txt{width:100%;max-width:22rem;font:inherit;color:inherit;background:#fff;border:2px solid var(--mata);border-radius:6px;padding:.6rem .8rem}
+.previa{background:#fff;border-radius:6px 6px 6px 0;padding:.8rem 1rem;max-width:32rem}
+#pedir{justify-self:start;font-size:1.1rem;padding:.9rem 1.6rem}
+
+.cartas ul{list-style:none;margin-top:2rem;border-top:2px solid var(--mata)}
+.cartas li{display:grid;grid-template-columns:4.5rem 1.1fr 1.6fr auto;gap:1rem;align-items:baseline;padding:1rem 0;border-bottom:1px solid #b9cbbf}
+.cartas b{font:700 1.9rem/1 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+.cartas h3{font-size:1.35rem}
+.cartas a{font-weight:600}
+.nota{margin-top:1.25rem;max-width:44rem}
+
+.escola{background:#eaf3e0}
+.escola .w{display:grid;grid-template-columns:1.5fr 1fr;gap:1.5rem 2.5rem}
+.escola h2{grid-column:1/-1}
+.foto,.vazio{border:2px dashed var(--copa);border-radius:6px;padding:1.4rem}
+.foto{display:grid;place-items:center;text-align:center;min-height:20rem}
+.lado{display:grid;gap:1.5rem}
+.vazio h3{font-size:1.3rem;margin-bottom:.4rem}
+
+.contacto{background:var(--mata);color:#fff}
+.contacto .w{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}
+.tel{display:inline-block;margin-top:.6rem;font:700 clamp(2rem,5vw,3rem)/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+dl{display:grid;gap:1.2rem}
+dt{font-weight:600}
+footer{padding:1.4rem 0;font-size:.95rem}
+footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem}
+
+@media(max-width:820px){
+  .palco .w{display:flex;flex-direction:column;align-items:stretch;padding-block:1.8rem 2.5rem}
+  .mapa{position:static;align-self:auto;margin-top:1.2rem;max-width:32rem}
+  .escola .w,.contacto .w{grid-template-columns:1fr}
+  .foto{min-height:13rem}
+  .cartas li{grid-template-columns:3.6rem 1fr;gap:.2rem .9rem}
+  .cartas li>*:not(b){grid-column:2}
+  .cartas b{grid-row:1/4}
+  #pedir{justify-self:stretch}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<p class="aviso">Site de demonstração. Não é um site oficial.</p>
+
+<header class="w topo">
+  <div class="nome" data-e="nome">Escola de Condução Exemplo</div>
+  <a class="btn" data-tel href="#contacto">Ligar</a>
+</header>
+
+<main>
+<section class="palco" aria-labelledby="t1">
+  <div class="w">
+    <div class="intro">
+      <h1 id="t1">Quanto falta para ter a carta?</h1>
+      <p>Diga-nos em que ponto está e que carta quer. Respondemos com os horários e o preço da escola em <span data-e="cidade">Santa Maria da Feira</span>.</p>
+    </div>
+
+    <svg class="mapa" viewBox="0 0 400 345" aria-hidden="true">
+      <g fill="#7fb069"><circle cx="34" cy="150" r="20"/><circle cx="58" cy="172" r="13"/><circle cx="378" cy="150" r="17"/><circle cx="386" cy="318" r="22"/><circle cx="22" cy="24" r="15"/><circle cx="226" cy="22" r="14"/><circle cx="248" cy="30" r="9"/></g>
+      <path d="M-40 284H296a54 54 0 0 0 0-108H104a54 54 0 0 1 0-108H1400" fill="none" stroke="#4a5058" stroke-width="46" stroke-linecap="round"/>
+      <path id="via" d="M-40 284H296a54 54 0 0 0 0-108H104a54 54 0 0 1 0-108H1400" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="14 12"/>
+      <g id="paragens"></g>
+      <path d="M330 45v46M338 45v46" stroke="#fff" stroke-width="6" stroke-dasharray="6 6"/><path d="M334 45v46" stroke="#143d2c" stroke-width="2"/>
+      <text x="334" y="112" text-anchor="middle">Carta na mão</text>
+      <g id="veiculo">
+        <g data-v="carro"><rect x="-22" y="-12" width="44" height="24" rx="7" fill="#ff7a1f" stroke="#143d2c" stroke-width="2"/><path d="M5-9q6 9 0 18l-5-2v-14ZM-14-8h7v16h-7q-3-8 0-16Z" fill="#dff0fa" stroke="#143d2c" stroke-width="1.5"/></g>
+        <g data-v="mota"><path d="M-25 0H25" stroke="#143d2c" stroke-width="8" stroke-linecap="round"/><path d="M11-14V14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="-18" y="-8" width="35" height="16" rx="8" fill="#ff7a1f" stroke="#143d2c" stroke-width="2"/><circle cx="-4" r="7" fill="#fff" stroke="#143d2c" stroke-width="2"/></g>
+        <g data-v="reboque"><path d="M-22 0h-10" stroke="#fff" stroke-width="3"/><rect x="-62" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#143d2c" stroke-width="2"/><rect x="-22" y="-12" width="44" height="24" rx="7" fill="#ff7a1f" stroke="#143d2c" stroke-width="2"/><path d="M5-9q6 9 0 18l-5-2v-14ZM-14-8h7v16h-7q-3-8 0-16Z" fill="#dff0fa" stroke="#143d2c" stroke-width="1.5"/></g>
+      </g>
+    </svg>
+
+    <form class="ficha" id="form">
+      <fieldset><legend>Em que ponto está?</legend><div class="esc" id="pontos"></div></fieldset>
+      <fieldset><legend>Que carta quer tirar?</legend><div class="esc" id="cartas"></div></fieldset>
+      <fieldset><legend>Quando pode ter aulas?</legend><div class="esc">
+        <label><input type="checkbox" name="hora" value="de manhã"><span>De manhã</span></label>
+        <label><input type="checkbox" name="hora" value="à tarde"><span>À tarde</span></label>
+        <label><input type="checkbox" name="hora" value="ao fim do dia"><span>Ao fim do dia</span></label>
+      </div></fieldset>
+      <label><span class="rot">O seu nome (opcional)</span><input class="txt" name="nome" maxlength="60" autocomplete="name"></label>
+      <div><span class="rot">A sua mensagem</span><p class="previa" id="previa"></p></div>
+      <a class="btn" id="pedir" href="#contacto">Pedir informações</a>
+    </form>
+  </div>
+</section>
+
+<section class="w sec cartas" aria-labelledby="t2">
+  <h2 id="t2">Cartas que ensinamos</h2>
+  <ul id="lista"></ul>
+  <p class="nota">Para se inscrever precisa do Cartão de Cidadão válido e ativado. Dizemos-lhe por mensagem o que mais tem de trazer.</p>
+</section>
+
+<section class="escola sec" aria-labelledby="t3">
+  <div class="w">
+    <h2 id="t3">A nossa escola</h2>
+    <div class="foto">Espaço para uma fotografia dos instrutores e dos carros</div>
+    <div class="lado">
+      <div class="vazio"><h3>Preços</h3><p>Espaço para o preço de cada carta e o que está incluído.</p></div>
+      <div class="vazio"><h3>Críticas do Google</h3><p>Espaço para mostrar a vossa pontuação e o que dizem os alunos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="contacto sec" id="contacto" aria-labelledby="t4">
+  <div class="w">
+    <div><h2 id="t4">Prefere ligar?</h2><a class="tel" data-tel data-e="telefone" href="#contacto">900 000 000</a></div>
+    <dl>
+      <div><dt>Morada</dt><dd><span data-e="morada">Rua de Exemplo, 1</span><br><a id="mapa" href="#contacto">Ver no mapa</a></dd></div>
+      <div><dt>Horário</dt><dd data-e="horario">Segunda a sexta, 9h às 19h30</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer><div class="w">
+  <span><span data-e="nome">Escola de Condução Exemplo</span>, NIF <span data-e="nif">000 000 000</span></span>
+  <a href="https://www.livroreclamacoes.pt/">Livro de Reclamações</a>
+</div></footer>
+
+<script>
+// p: stop on the drawn road, n: its label, m: sentence for the message
+const PONTOS = {
+  'Vou começar do zero': {p: [56, 284], n: 'Inscrição', m: 'Vou começar do zero.'},
+  'Falta-me o código': {p: [206, 284], n: 'Código', m: 'Já fiz a inscrição, mas falta-me o código.'},
+  'Já passei no código': {p: [200, 176], n: 'Condução', m: 'Já passei no código e faltam-me as aulas de condução.'},
+  'Falta-me o exame prático': {p: [130, 68], n: 'Exame', m: 'Já tive aulas de condução e falta-me o exame prático.'}
+};
+const $ = s => document.querySelector(s), form = $('#form'), via = $('#via'), veiculo = $('#veiculo');
+const intl = n => '351' + n.replace(/\D/g, '');
+const minuscula = s => s[0].toLowerCase() + s.slice(1);
+const e = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0];
+const mensagem = d => `Olá${d.nome ? `, sou ${d.nome}` : ''}. Queria tirar a carta ${d.carta} (${minuscula(CARTAS[d.carta].n)}). ${PONTOS[d.ponto].m}` +
+  (d.horas.length ? ` Posso ter aulas ${e(d.horas)}.` : '') + ' Podem dizer-me os horários e o preço?';
+console.assert(mensagem({nome: '', carta: 'B', ponto: 'Vou começar do zero', horas: ['de manhã', 'à tarde']}) === 'Olá. Queria tirar a carta B (carro). Vou começar do zero. Posso ter aulas de manhã e à tarde. Podem dizer-me os horários e o preço?', 'mensagem');
+
+document.title = `${EMPRESA.nome} | ${EMPRESA.cidade}`;
+document.querySelectorAll('[data-e]').forEach(x => x.textContent = EMPRESA[x.dataset.e]);
+document.querySelectorAll('[data-tel]').forEach(x => x.href = 'tel:+' + intl(EMPRESA.telefone));
+$('#mapa').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(EMPRESA.nome + ', ' + EMPRESA.morada);
+
+const opcoes = (nome, lista) => lista.map(([v, t], i) => `<label><input type="radio" name="${nome}" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('');
+$('#pontos').innerHTML = opcoes('ponto', Object.keys(PONTOS).map(k => [k, k]));
+$('#cartas').innerHTML = opcoes('carta', Object.entries(CARTAS).map(([k, c]) => [k, `${k}, ${minuscula(c.n)}`]));
+$('#lista').innerHTML = Object.entries(CARTAS).map(([k, c]) => `<li><b>${k}</b><h3>${c.n}</h3><span>${c.d}</span><span>A partir dos ${c.i}</span></li>`).join('');
+$('#paragens').innerHTML = Object.values(PONTOS).map(({p: [x, y], n}) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff"/><text x="${x}" y="${y + 44}" text-anchor="middle">${n}</text>`).join('');
+
+// distance along the road of each stop
+const total = via.getTotalLength();
+for (const o of Object.values(PONTOS)) {
+  let melhor = Infinity;
+  for (let s = 0; s <= total; s += 2) {
+    const q = via.getPointAtLength(s), d = Math.hypot(q.x - o.p[0], q.y - o.p[1]);
+    if (d < melhor) { melhor = d; o.s = s; }
+  }
+}
+let onde = 0, anim;
+function por(s) {
+  const a = via.getPointAtLength(s), b = via.getPointAtLength(s + 1);
+  veiculo.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI})`);
+  onde = s;
+}
+function conduzir(ate) {
+  cancelAnimationFrame(anim);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return por(ate);
+  const de = onde, t0 = performance.now(), dur = 500 + Math.abs(ate - de) * 1.6;
+  const passo = t => {
+    const k = Math.min(1, Math.max(0, (t - t0) / dur));
+    por(de + (ate - de) * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2));
+    if (k < 1) anim = requestAnimationFrame(passo);
+  };
+  anim = requestAnimationFrame(passo);
+}
+function atualizar() {
+  const f = new FormData(form), carta = f.get('carta');
+  veiculo.querySelectorAll('[data-v]').forEach(g => g.style.display = g.dataset.v === CARTAS[carta].v ? '' : 'none');
+  const m = mensagem({nome: f.get('nome').trim(), carta, ponto: f.get('ponto'), horas: f.getAll('hora')});
+  $('#previa').textContent = m;
+  // the demo's placeholder number is not real, so WhatsApp lets the visitor pick who to send it to
+  $('#pedir').href = EMPRESA.whatsapp ? `https://wa.me/${EMPRESA.whatsapp === '900 000 000' ? '' : intl(EMPRESA.whatsapp)}?text=${encodeURIComponent(m)}` : 'tel:+' + intl(EMPRESA.telefone);
+  $('#pedir').textContent = EMPRESA.whatsapp ? 'Enviar por WhatsApp' : 'Ligar para a escola';
+}
+form.addEventListener('input', x => {
+  if (x.target.name === 'ponto') conduzir(PONTOS[x.target.value].s);
+  atualizar();
+});
+form.addEventListener('submit', x => x.preventDefault());
+atualizar();
+por(PONTOS[form.elements.ponto.value].s);
+</script>
+</body>
+</html>
